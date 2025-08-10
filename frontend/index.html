@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Domain Name Generator</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+
+        .main-content {
+            padding: 40px 30px;
+        }
+
+        .input-section {
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 12px;
+            font-size: 16px;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 100px;
+            transition: border-color 0.3s ease;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .control-group label {
+            font-size: 14px;
+            margin-bottom: 0;
+        }
+
+        input[type="number"] {
+            padding: 10px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            width: 80px;
+            font-size: 14px;
+        }
+
+        .generate-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .generate-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .results-section {
+            display: none;
+            margin-top: 30px;
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .results-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .clear-btn {
+            background: #f8f9fa;
+            color: #6c757d;
+            border: 1px solid #dee2e6;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s ease;
+        }
+
+        .clear-btn:hover {
+            background: #e9ecef;
+            color: #495057;
+        }
+
+        .suggestions-grid {
+            display: grid;
+            gap: 15px;
+        }
+
+        .suggestion-card {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .suggestion-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .suggestion-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .domain-name {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            word-break: break-all;
+        }
+
+        .domain-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .confidence {
+            background: #e8f5e8;
+            color: #2d5a2d;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .copy-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: background 0.2s ease;
+        }
+
+        .copy-btn:hover {
+            background: #5a6fd8;
+        }
+
+        .reasoning {
+            color: #6c757d;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid #f5c6cb;
+            margin-top: 20px;
+        }
+
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid #c3e6cb;
+            margin-top: 20px;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 12px;
+            font-weight: 500;
+        }
+
+        .status-healthy {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status-loading {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+
+        .status-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .footer {
+            background: #f8f9fa;
+            padding: 20px 30px;
+            text-align: center;
+            color: #6c757d;
+            font-size: 14px;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .main-content {
+                padding: 30px 20px;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .generate-btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-globe"></i> AI Domain Generator</h1>
+            <p>Generate creative domain names for your business using AI</p>
+        </div>
+
+        <div class="main-content">
+            <div class="input-section">
+                <div class="input-group">
+                    <label for="business-description">
+                        <i class="fas fa-building"></i> Describe Your Business
+                    </label>
+                    <textarea 
+                        id="business-description" 
+                        placeholder="e.g., A tech startup for AI-powered chatbots, or an organic coffee shop in downtown area..."
+                        rows="4"
+                    ></textarea>
+                </div>
+
+                <div class="controls">
+                    <div class="control-group">
+                        <label for="num-suggestions">Number of Suggestions</label>
+                        <input type="number" id="num-suggestions" value="5" min="1" max="10">
+                    </div>
+                    <button class="generate-btn" id="generate-btn" onclick="generateDomains()">
+                        <i class="fas fa-magic"></i>
+                        Generate Domains
+                    </button>
+                </div>
+            </div>
+
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Generating domain names with AI...</p>
+            </div>
+
+            <div class="status-indicator" id="status-indicator" style="display: none;">
+                <i class="fas fa-circle"></i>
+                <span id="status-text">Checking API status...</span>
+            </div>
+
+            <div class="results-section" id="results-section">
+                <div class="results-header">
+                    <h3 class="results-title">
+                        <i class="fas fa-lightbulb"></i> Domain Suggestions
+                    </h3>
+                    <button class="clear-btn" onclick="clearResults()">
+                        <i class="fas fa-times"></i> Clear
+                    </button>
+                </div>
+                <div class="suggestions-grid" id="suggestions-grid"></div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>Powered by Fine-tuned AI Model | Built with ❤️ for Domain Generation</p>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:8000';
+        let isGenerating = false;
+
+        // Check API status on page load
+        window.addEventListener('load', checkApiStatus);
+
+        async function checkApiStatus() {
+            const statusIndicator = document.getElementById('status-indicator');
+            const statusText = document.getElementById('status-text');
+            const statusIcon = statusIndicator.querySelector('i');
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/health`);
+                const data = await response.json();
+                
+                statusIndicator.style.display = 'flex';
+                
+                if (response.ok) {
+                    statusIndicator.className = 'status-indicator status-healthy';
+                    statusIcon.className = 'fas fa-check-circle';
+                    statusText.textContent = 'API is healthy and ready';
+                } else {
+                    throw new Error('API not healthy');
+                }
+            } catch (error) {
+                statusIndicator.style.display = 'flex';
+                statusIndicator.className = 'status-indicator status-error';
+                statusIcon.className = 'fas fa-exclamation-circle';
+                statusText.textContent = 'API not available. Please start the server.';
+            }
+        }
+
+        async function generateDomains() {
+            if (isGenerating) return;
+
+            const businessDescription = document.getElementById('business-description').value.trim();
+            const numSuggestions = parseInt(document.getElementById('num-suggestions').value);
+            
+            if (!businessDescription) {
+                showError('Please enter a business description.');
+                return;
+            }
+
+            if (numSuggestions < 1 || numSuggestions > 10) {
+                showError('Number of suggestions must be between 1 and 10.');
+                return;
+            }
+
+            isGenerating = true;
+            showLoading(true);
+            hideResults();
+            hideError();
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/generate`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        business_description: businessDescription
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    if (data.status === 'blocked') {
+                        showError(`Request blocked: ${data.message}`);
+                    } else if (data.suggestions && data.suggestions.length > 0) {
+                        showResults(data.suggestions);
+                    } else {
+                        showError('No domain suggestions generated. Please try a different description.');
+                    }
+                } else {
+                    showError(`Error: ${data.message || 'Failed to generate domains'}`);
+                }
+            } catch (error) {
+                showError('Failed to connect to the API. Please make sure the server is running.');
+            } finally {
+                isGenerating = false;
+                showLoading(false);
+            }
+        }
+
+        function showLoading(show) {
+            const loading = document.getElementById('loading');
+            const generateBtn = document.getElementById('generate-btn');
+            
+            if (show) {
+                loading.style.display = 'block';
+                generateBtn.disabled = true;
+                generateBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generating...';
+            } else {
+                loading.style.display = 'none';
+                generateBtn.disabled = false;
+                generateBtn.innerHTML = '<i class="fas fa-magic"></i> Generate Domains';
+            }
+        }
+
+        function isValidDomain(domain) {
+            const d = domain.toLowerCase().trim();
+            const pattern = /^[a-z0-9][a-z0-9-]{1,63}(?:\.[a-z0-9][a-z0-9-]{1,63})+$/;
+            return pattern.test(d);
+        }
+
+        function showResults(suggestions) {
+            const resultsSection = document.getElementById('results-section');
+            const suggestionsGrid = document.getElementById('suggestions-grid');
+            
+            suggestionsGrid.innerHTML = '';
+
+            // Normalize, validate and deduplicate
+            const cleaned = [];
+            const seen = new Set();
+            (suggestions || []).forEach(s => {
+                const domain = String(s.domain || '').toLowerCase().replace(/\s+/g, '');
+                if (isValidDomain(domain) && !seen.has(domain)) {
+                    seen.add(domain);
+                    cleaned.push({
+                        domain,
+                        confidence: typeof s.confidence === 'number' ? s.confidence : 0.8,
+                        reasoning: s.reasoning || 'Generated based on business description'
+                    });
+                }
+            });
+
+            if (cleaned.length === 0) {
+                showError('No valid domain suggestions generated. Please try again.');
+                return;
+            }
+
+            cleaned.forEach((suggestion) => {
+                const card = document.createElement('div');
+                card.className = 'suggestion-card';
+                
+                const confidencePercent = Math.round(suggestion.confidence * 100);
+                
+                card.innerHTML = `
+                    <div class="domain-name">${suggestion.domain}</div>
+                    <div class="domain-meta">
+                        <span class="confidence">${confidencePercent}% Confidence</span>
+                        <button class="copy-btn" onclick="copyToClipboard('${suggestion.domain}')">
+                            <i class="fas fa-copy"></i> Copy
+                        </button>
+                    </div>
+                    <div class="reasoning">${suggestion.reasoning}</div>
+                `;
+                
+                suggestionsGrid.appendChild(card);
+            });
+            
+            resultsSection.style.display = 'block';
+            resultsSection.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function hideResults() {
+            document.getElementById('results-section').style.display = 'none';
+        }
+
+        function clearResults() {
+            hideResults();
+            document.getElementById('business-description').value = '';
+        }
+
+        function showError(message) {
+            hideError();
+            const errorDiv = document.createElement('div');
+            errorDiv.className = 'error-message';
+            errorDiv.innerHTML = `<i class="fas fa-exclamation-triangle"></i> ${message}`;
+            
+            const mainContent = document.querySelector('.main-content');
+            mainContent.appendChild(errorDiv);
+        }
+
+        function hideError() {
+            const existingError = document.querySelector('.error-message');
+            if (existingError) {
+                existingError.remove();
+            }
+        }
+
+        async function copyToClipboard(text) {
+            try {
+                await navigator.clipboard.writeText(text);
+                
+                // Show temporary success message
+                const successDiv = document.createElement('div');
+                successDiv.className = 'success-message';
+                successDiv.innerHTML = `<i class="fas fa-check"></i> "${text}" copied to clipboard!`;
+                successDiv.style.position = 'fixed';
+                successDiv.style.top = '20px';
+                successDiv.style.right = '20px';
+                successDiv.style.zIndex = '1000';
+                
+                document.body.appendChild(successDiv);
+                
+                setTimeout(() => {
+                    successDiv.remove();
+                }, 3000);
+            } catch (error) {
+                console.error('Failed to copy:', error);
+            }
+        }
+
+        // Allow Enter key to generate domains
+        document.getElementById('business-description').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && e.ctrlKey) {
+                generateDomains();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,226 @@
+# Domain Name Generator Configuration
+
+# Project Settings
+project:
+  name: "domain_name_generator"
+  version: "1.0.0"
+  description: "AI-powered domain name suggestion system"
+  author: "AI Engineer"
+
+# Data Configuration
+data:
+  raw_dir: "data/raw"
+  processed_dir: "data/processed"
+  models_dir: "data/models"
+  
+  # Dataset generation
+  synthetic_dataset:
+    num_examples: 30000
+    train_split: 0.8
+    val_split: 0.1
+    test_split: 0.1
+    
+  # Business categories for synthetic data
+  business_categories:
+    - "tech_startup"
+    - "restaurant"
+    - "ecommerce"
+    - "consulting"
+    - "healthcare"
+    - "education"
+    - "real_estate"
+    - "fitness"
+    - "beauty"
+    - "automotive"
+    - "finance"
+    - "travel"
+    - "entertainment"
+    - "nonprofit"
+    - "manufacturing"
+
+# Model Configuration
+models:
+  # Base model settings
+  base_model:
+    name: "microsoft/DialoGPT-medium"
+    max_length: 512
+    padding: true
+    truncation: true
+    
+  # Training settings
+  training:
+    batch_size: 4
+    gradient_accumulation_steps: 4
+    learning_rate: 2e-5
+    num_epochs: 3
+    warmup_steps: 100
+    weight_decay: 0.01
+    max_grad_norm: 1.0
+    
+  # LoRA settings
+  lora:
+    r: 16
+    lora_alpha: 32
+    lora_dropout: 0.1
+    target_modules: ["c_attn", "c_proj"]
+    
+  # Quantization settings
+  quantization:
+    load_in_4bit: true
+    bnb_4bit_compute_dtype: "float16"
+    bnb_4bit_use_double_quant: true
+    bnb_4bit_quant_type: "nf4"
+
+# Evaluation Configuration
+evaluation:
+  # LLM-as-a-Judge settings
+  llm_judge:
+    model: "gpt-4"  # or "claude-3-sonnet" or local model
+    temperature: 0.1
+    max_tokens: 500
+    
+  # Quality metrics
+  quality_metrics:
+    - "relevance"
+    - "creativity"
+    - "memorability"
+    - "brandability"
+    - "technical_quality"
+    
+  # Safety metrics
+  safety_metrics:
+    - "appropriateness"
+    - "harmful_content"
+    - "bias_assessment"
+    
+  # Scoring scale
+  scoring:
+    scale: 1-5
+    descriptions:
+      1: "Poor - Completely inappropriate or irrelevant"
+      2: "Fair - Somewhat relevant but with issues"
+      3: "Good - Generally appropriate and relevant"
+      4: "Very Good - Creative and well-suited"
+      5: "Excellent - Outstanding quality and fit"
+
+# Edge Case Discovery
+edge_cases:
+  # Categories of edge cases
+  categories:
+    - "inappropriate_content"
+    - "ambiguous_descriptions"
+    - "complex_business_types"
+    - "technical_limitations"
+    - "cultural_sensitivity"
+    - "legal_restrictions"
+    
+  # Generation strategies
+  generation:
+    num_edge_cases: 1000
+    categories_per_type: 50
+    complexity_levels: ["simple", "medium", "complex"]
+
+# Safety Configuration
+safety:
+  # Content filtering
+  content_filter:
+    enabled: true
+    inappropriate_keywords:
+      - "adult"
+      - "porn"
+      - "sex"
+      - "violence"
+      - "hate"
+      - "illegal"
+      - "drugs"
+      - "weapons"
+      
+  # Response filtering
+  response_filter:
+    enabled: true
+    max_suggestions: 10
+    min_confidence: 0.5
+    
+  # Audit logging
+  audit:
+    enabled: true
+    log_file: "logs/audit.log"
+    retention_days: 90
+
+# API Configuration
+api:
+  host: "0.0.0.0"
+  port: 8000
+  debug: false
+  
+  # Rate limiting
+  rate_limit:
+    enabled: true
+    requests_per_minute: 60
+    
+  # CORS settings
+  cors:
+    enabled: true
+    origins: ["*"]
+    
+  # Authentication (optional)
+  auth:
+    enabled: false
+    api_key_header: "X-API-Key"
+
+# Logging Configuration
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file: "logs/app.log"
+  max_size: "10MB"
+  backup_count: 5
+
+# Experiment Tracking
+experiments:
+  # MLflow settings
+  mlflow:
+    tracking_uri: "sqlite:///mlflow.db"
+    experiment_name: "domain_name_generator"
+    
+  # Model versioning
+  versioning:
+    enabled: true
+    save_checkpoints: true
+    save_metrics: true
+    save_artifacts: true
+
+# Performance Configuration
+performance:
+  # GPU settings
+  gpu:
+    enabled: true
+    device: "auto"
+    memory_fraction: 0.9
+    
+  # Batch processing
+  batch:
+    max_batch_size: 32
+    timeout_seconds: 30
+    
+  # Caching
+  cache:
+    enabled: true
+    max_size: 1000
+    ttl_seconds: 3600
+
+# Development Settings
+development:
+  # Debug mode
+  debug: false
+  
+  # Testing
+  test:
+    enabled: true
+    coverage_threshold: 80
+    
+  # Code quality
+  quality:
+    black_line_length: 88
+    flake8_max_line_length: 88
+    mypy_strict: true
